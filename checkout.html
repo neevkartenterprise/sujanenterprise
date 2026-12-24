@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Checkout</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<h1>💳 Checkout</h1>
+
+<div class="checkout-container">
+
+  <!-- ================= LEFT: ORDER SUMMARY ================= -->
+  <div class="checkout-box">
+    <h2>🛒 Order Summary</h2>
+
+    <div id="order-summary"></div>
+
+    <hr>
+
+    <p>
+      <b>Delivery Charges:</b>
+      ₹<span id="delivery-charge">0</span>
+    </p>
+
+    <h3>
+      Total Amount: ₹<span id="final-total"></span>
+    </h3>
+
+    <a href="index.html">
+      <button>🏠 Add more items</button>
+    </a>
+
+    <a href="customer-details.html">
+      <button>⬅ Back</button>
+    </a>
+  </div>
+
+  <!-- ================= RIGHT: PAYMENT ================= -->
+  <div class="checkout-box">
+
+    <h3>📝 Payment Steps</h3>
+    <p>1. Pay the exact amount using QR OR Payment Apps.</p>
+    <p>2. Enter your UPI Transaction ID (UTR).</p>
+    <p>3. Click Submit Order to confirm.</p>
+
+    <hr>
+
+    <h2>📲 Pay Using UPI QR</h2>
+    <p>Scan the QR code below and pay the exact amount.</p>
+
+    <!-- <img id="qr-image" width="220" alt="UPI QR Code"> -->
+    <!--<div id="qr-image"></div>-->
+    <div class="qr-wrapper">
+      <div id="qr-image"></div>
+    </div>
+
+    <h3>📲 Pay Directly Using Payment Apps</h3>
+
+    <a id="upi-pay-link" target="_blank">
+      <button class="upi-combo-btn">
+        Pay Using GPay / PhonePe / Paytm
+      </button>
+    </a>
+
+    <hr>
+
+    <h3>Enter UPI Transaction ID (UTR)</h3>
+    <small>
+      After completing payment, enter your UTR number below.
+    </small>
+
+    <br><br>
+
+    <input id="utr" placeholder="Enter UPI Transaction ID / UTR"><br><br>
+
+    <button id="submit-btn" onclick="submitOrder()">
+      ✅ Submit Order
+    </button>
+
+    <p id="status"></p>
+
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="upi.js"></script>
+<script src="checkout.js"></script>
+
+</body>
+</html>
