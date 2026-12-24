@@ -1,4 +1,4 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbxOyjLevmfeZ2CT7QjXLvp2e6YIvqBjPqPCHQ3zkr7gVlj9VsT3O19EeJs-gUlzSAna/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbwXq_d8rrvRzrYQoxjhECGPQ3_0ddXUo_soS5O5YsD4yw5mwWyRGriRvzEFddVdigxs8Q/exec";
 
 let products = [];
 let cart = JSON.parse(localStorage.getItem("cart")) || [];
