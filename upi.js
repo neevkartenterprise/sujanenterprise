@@ -5,7 +5,7 @@
 function generateUPIQRCode(orderId, amount) {
 
   const upiID = "amitjadav-1@okaxis";
-  const upiName = "Neev Kart Enterprise";
+  const upiName = "Sujan Enterprise";
 
   const upiLink =
     `upi://pay?pa=${upiID}` +
