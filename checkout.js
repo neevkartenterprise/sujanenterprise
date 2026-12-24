@@ -1,5 +1,5 @@
 // ================== ORDER SETUP ==================
-const orderId = "ORD" + Date.now();
+const orderId = "SJ_ORD" + Date.now();
 
 const API_URL =
   "https://script.google.com/macros/s/AKfycbwXq_d8rrvRzrYQoxjhECGPQ3_0ddXUo_soS5O5YsD4yw5mwWyRGriRvzEFddVdigxs8Q/exec";
@@ -48,7 +48,7 @@ showSummary();
 
 // ================== UPI PAYMENT ==================
 /*const upiID = "amitjadav-1@okaxis";
-const upiName = "Neev Kart Enterprise";
+const upiName = "Sujan Enterprise";
 
 const upiLink = `upi://pay?pa=${upiID}&pn=${upiName}&am=${finalPayable}&tn=${orderId}`;
 
