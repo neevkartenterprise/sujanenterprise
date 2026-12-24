@@ -2,7 +2,7 @@
 const orderId = "ORD" + Date.now();
 
 const API_URL =
-  "https://script.google.com/macros/s/AKfycbz8NulIj3LlhKVYub6iuH_mWyxaZORCnLS78gGBcyDDFjvNEOyhks1JugddaA-3wmu4/exec";
+  "https://script.google.com/macros/s/AKfycbwXq_d8rrvRzrYQoxjhECGPQ3_0ddXUo_soS5O5YsD4yw5mwWyRGriRvzEFddVdigxs8Q/exec";
 
 // ================== LOAD DATA ==================
 const cart = JSON.parse(localStorage.getItem("cart")) || [];
