@@ -1,13 +1,39 @@
-const API_URL = "https://script.google.com/macros/s/AKfycbwXq_d8rrvRzrYQoxjhECGPQ3_0ddXUo_soS5O5YsD4yw5mwWyRGriRvzEFddVdigxs8Q/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbyxZC6YO8XxroADY5MsO-2YBJFmPBN1jqg-tLLigRRcarVqktMTA6yjoCfCwmUB9U-xqw/exec";
 
 let products = [];
 let cart = JSON.parse(localStorage.getItem("cart")) || [];
 
+const NO_IMAGE = "https://drive.google.com/thumbnail?id=19QBjJZ9UBe4AE3o_vEIj6GOSm35B9Hxp&sz=w500";
+
+const esc = v => String(v).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+
 // Load Products from Sheet
 async function loadProducts() {
-  const res = await fetch(API_URL);
-  products = await res.json();
-  displayProducts(products);
+  const list = document.getElementById("product-list");
+  list.innerHTML = "<p>Loading products...</p>";
+  try {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+    if (!Array.isArray(data)) throw new Error("Invalid product list");
+    products = data;
+    syncCart();
+    displayProducts(products);
+  } catch (err) {
+    console.error(err);
+    list.innerHTML = "<p>Unable to load products. Please refresh.</p>";
+  }
+}
+
+// Update saved cart with latest price and stock
+function syncCart() {
+  cart = cart.map(item => {
+    const p = products.find(x => x.ID === item.ID);
+    if (!p) return null;
+    const qty = Math.min(item.qty || 1, Number(p.Stock));
+    return qty > 0 ? { ...p, qty } : null;
+  }).filter(Boolean);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  updateCartCount();
 }
 
 function displayProducts(items) {
@@ -15,22 +41,16 @@ function displayProducts(items) {
   list.innerHTML = "";
 
   items.forEach(p => {
-
-    const isActive =
-      p.Active === true ||
-      String(p.Active).trim().toUpperCase() === "TRUE";
-
-    if (!isActive) return;
-
     list.innerHTML += `
       <div class="product">
-        <img 
-          src="https://drive.google.com/thumbnail?id=${p.Image_ID}&sz=w500"
-          onerror="this.src='https://via.placeholder.com/200'"
+        <img
+          src="https://drive.google.com/thumbnail?id=${esc(p.Image_ID)}&sz=w500"
+          alt="${esc(p.Name)}"
+          onerror="this.onerror=null;this.src=NO_IMAGE"
         >
-        <h3>${p.Name}</h3>
-        <p>₹${p.Price}</p>
-        ${getCartButton(p.ID)}
+        <h3>${esc(p.Name)}</h3>
+        <p>₹${Number(p.Price)}</p>
+        ${Number(p.Stock) > 0 ? getCartButton(p.ID) : "<button disabled>Out of stock</button>"}
       </div>
     `;
   });
@@ -98,6 +118,11 @@ function addToCart(id) {
   // Check if product already in cart
   let existing = cart.find(item => item.ID === id);
 
+  if ((existing ? existing.qty : 0) >= Number(product.Stock)) {
+    alert("No more stock available.");
+    return;
+  }
+
   if (existing) {
     existing.qty += 1; // Increase quantity
   } else {
@@ -124,7 +149,7 @@ function updateCartCount() {
 document.getElementById("search").addEventListener("input", e => {
   const keyword = e.target.value.toLowerCase();
   const filtered = products.filter(p =>
-    p.Name.toLowerCase().includes(keyword)
+    String(p.Name).toLowerCase().includes(keyword)
   );
   displayProducts(filtered);
 });

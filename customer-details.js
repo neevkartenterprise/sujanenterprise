@@ -2,7 +2,7 @@
  * CONFIG
  **************************************/
 const DELIVERY_API =
-  "https://script.google.com/macros/s/AKfycbz4c6juBBbJWCqr7BO9ov5Y-gaypLwZSzywnfKeZiTh7E4UtpXySo5w-AMnrT4FeQEa/exec?action=getDeliveryAreas";
+  "https://script.google.com/macros/s/AKfycbzXfcMV13Pwr49rqcR1GXCl_xDbr8HN4uTm1nwQlJcKPa-NUJgVTVSme7XI-GDHENnQ/exec?action=getDeliveryAreas";
 
 /**************************************
  * GLOBAL

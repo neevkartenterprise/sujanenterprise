@@ -2,7 +2,7 @@
 const orderId = "SJ_ORD" + Date.now();
 
 const API_URL =
-  "https://script.google.com/macros/s/AKfycbwXq_d8rrvRzrYQoxjhECGPQ3_0ddXUo_soS5O5YsD4yw5mwWyRGriRvzEFddVdigxs8Q/exec";
+  "https://script.google.com/macros/s/AKfycbyxZC6YO8XxroADY5MsO-2YBJFmPBN1jqg-tLLigRRcarVqktMTA6yjoCfCwmUB9U-xqw/exec";
 
 // ================== LOAD DATA ==================
 const cart = JSON.parse(localStorage.getItem("cart")) || [];
@@ -46,25 +46,19 @@ function showSummary() {
 
 showSummary();
 
-// ================== UPI PAYMENT ==================
-/*const upiID = "amitjadav-1@okaxis";
-const upiName = "Sujan Enterprise";
-
-const upiLink = `upi://pay?pa=${upiID}&pn=${upiName}&am=${finalPayable}&tn=${orderId}`;
-
-document.getElementById("upi-pay-link").href = upiLink;
-document.getElementById("qr-image").src =
-  `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(upiLink)}`;
-*/
-
 // ================== SUBMIT ORDER ==================
 async function submitOrder() {
 
   const utrValue = document.getElementById("utr").value.trim();
 
-  if (!utrValue) {
+  if (!cart.length) {
+    document.getElementById("status").innerText = "❌ Your cart is empty.";
+    return;
+  }
+
+  if (!/^\d{12}$/.test(utrValue)) {
     document.getElementById("status").innerText =
-      "❌ Please enter UPI Transaction ID (UTR).";
+      "❌ Please enter the 12-digit UTR number.";
     return;
   }
 
@@ -90,6 +84,7 @@ async function submitOrder() {
 
   document.getElementById("status").innerText =
     "⏳ Submitting order...";
+  document.getElementById("submit-btn").disabled = true;
 
   try {
 
@@ -102,7 +97,7 @@ async function submitOrder() {
     const result = await response.json();
 
     if (!result.success) {
-      throw new Error(result.message || "Order failed");
+      throw new Error(result.error || "Order failed");
     }
 
     document.getElementById("status").innerHTML =
@@ -123,9 +118,10 @@ async function submitOrder() {
   } catch (err) {
     console.error(err);
     document.getElementById("status").innerText =
-      "❌ Failed to submit order. Please try again.";
+      "❌ " + err.message;
+    document.getElementById("submit-btn").disabled = false;
   }
 }
 
 // ================== GENERATE UPI ==================
-generateUPIQRCode(orderId, finalPayable);
+if (cart.length) generateUPIQRCode(orderId, finalPayable);

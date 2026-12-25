@@ -493,3 +493,13 @@ button:hover {
   box-sizing: border-box;
   height: 42px;           /* ✅ forces same height */
 }
+
+/* Mobile screens */
+@media (max-width: 700px) {
+  .checkout-container { flex-direction: column; }
+  .checkout-box { min-height: 0; }
+  .header h1 { font-size: 15px; }
+  .cart-link { margin-right: 20px; white-space: nowrap; }
+  .cart-item, .cart-buttons { flex-wrap: wrap; justify-content: center; }
+  #search { width: 90%; }
+}
