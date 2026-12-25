@@ -111,3 +111,11 @@ function resetCart() {
     displayCart();
   }
 }
+
+// Block checkout when the cart is empty
+document.querySelector('a[href="customer-details.html"]').addEventListener("click", e => {
+  if (!cart.length) {
+    e.preventDefault();
+    alert("The cart is empty, please add the items to the cart.");
+  }
+});

@@ -1,3 +1,9 @@
+// Block direct access with an empty cart
+if (!(JSON.parse(localStorage.getItem("cart")) || []).length) {
+  alert("The cart is empty, please add the items to the cart.");
+  location.replace("index.html");
+}
+
 // ================== ORDER SETUP ==================
 const orderId = "SJ_ORD" + Date.now();
 
