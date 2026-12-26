@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact Us | Sujan Enterprise</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Contact Us</h1>
+  <form id="contact-form" class="policy contact">
+    <select name="type">
+      <option>Question</option>
+      <option>Quote request</option>
+      <option>Return / Refund</option>
+      <option>Other</option>
+    </select>
+    <input name="name" placeholder="Full Name *" maxlength="80" required>
+    <input name="email" type="email" placeholder="Email Address *" maxlength="120" required>
+    <input name="phone" type="tel" placeholder="Phone Number (optional)" maxlength="15">
+    <textarea name="message" rows="6" placeholder="Your message (add Order ID if any) *" maxlength="1500" required></textarea>
+    <input name="website" tabindex="-1" autocomplete="off" style="display:none">
+    <button type="submit">Send Message</button>
+    <p id="contact-status"></p>
+  </form>
+
+  <script>
+    const CONTACT_URL = "PASTE_YOUR_EXEC_URL_HERE"; // <-- change this
+    const form = document.getElementById("contact-form");
+    const note = document.getElementById("contact-status");
+
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+      const btn = form.querySelector("button");
+      btn.disabled = true;
+      note.textContent = "Sending...";
+      try {
+        const res = await fetch(CONTACT_URL, {
+          method: "POST",
+          body: JSON.stringify(Object.fromEntries(new FormData(form)))
+        });
+        if (!(await res.json()).ok) throw new Error();
+        form.reset();
+        note.textContent = "✅ Thank you. Your message has been sent.";
+      } catch (err) {
+        note.textContent = "⚠ Message not sent. Please try again later.";
+      }
+      btn.disabled = false;
+    });
+  </script>
+  <script src="layout.js"></script>
+</body>
+</html>
