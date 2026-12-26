@@ -1,6 +1,3 @@
-// Business email shown to customers. Add it between the quotes.
-const STORE_EMAIL = "";
-
 // Header for pages that don't have one
 if (!document.querySelector(".header")) {
   document.body.classList.add("has-top");
@@ -13,6 +10,6 @@ if (!document.querySelector(".header")) {
 document.body.insertAdjacentHTML("beforeend",
   '<footer class="site-footer"><strong>Sujan Enterprise</strong>' +
   '<p>Delivery only within Vadodara City, Gujarat</p>' +
-  '<p><a href="index.html">Home</a> · <a href="returns.html">Returns & Refunds</a></p>' +
-  (STORE_EMAIL ? '<p>Email: <a href="mailto:' + STORE_EMAIL + '">' + STORE_EMAIL + '</a></p>' : '') +
+  '<p><a href="index.html">Home</a> · <a href="returns.html">Returns & Refunds</a> · ' +
+  '<a href="contact.html">Contact Us</a></p>' +
   '<p>© ' + new Date().getFullYear() + ' Sujan Enterprise</p></footer>');
