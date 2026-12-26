@@ -1,5 +1,5 @@
 // Business email shown to customers. Add it between the quotes.
-const STORE_EMAIL = "";
+const STORE_EMAIL = "amitjadav@gmail.com,neevkartenterprise@gmail.com";
 
 // Header for pages that don't have one
 if (!document.querySelector(".header")) {
