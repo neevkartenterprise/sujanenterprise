@@ -503,3 +503,19 @@ button:hover {
   .cart-item, .cart-buttons { flex-wrap: wrap; justify-content: center; }
   #search { width: 90%; }
 }
+
+/* ===== Navy & Amber theme ===== */
+body { background: #FAF7F0; color: #222; }
+body.has-top { padding-top: 70px; }
+h1 { color: #14213D; }
+.header { background: #14213D; }
+.header h1, .header h1 a { color: #fff; text-decoration: none; }
+button, .cart-link, .upi-combo-btn { background: #F4A621; color: #14213D; }
+button:hover, .cart-link:hover { background: #dc9212; }
+.checkout-btn { background: #14213D; color: #fff; }
+.checkout-btn:hover { background: #23345c; }
+#search { border-color: #14213D; }
+.product { background: #fff; border: 1px solid #e5e0d5; box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+.policy { max-width: 600px; margin: 0 auto; text-align: left; line-height: 1.6; }
+.site-footer { background: #14213D; color: #fff; padding: 20px; margin-top: 40px; border-radius: 12px; font-size: 14px; }
+.site-footer a { color: #F4A621; }
