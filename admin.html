@@ -1,195 +1,74 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin – Order Management</title>
-
+<meta name="robots" content="noindex">
+<title>Admin – Order Management | Sujan Enterprise</title>
+<link rel="stylesheet" href="style.css">
 <style>
-/* (YOUR EXISTING CSS — UNTOUCHED) */
-body {
-  font-family: Arial, sans-serif;
-  background: #ffffff;
-  color: #000;
-  padding: 20px;
-}
-h2 {
-  background: #EDC789;
-  color: #000;
-  padding: 14px;
-  border-radius: 6px;
-  border: 1px solid #000;
-  margin-bottom: 20px;
-}
-.card {
-  background: #ffffff;
-  padding: 15px;
-  border-radius: 6px;
-  margin-top: 15px;
-  border: 1px solid #000;
-}
-.filter-bar {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-input[type="text"],
-input[type="password"],
-select {
-  padding: 8px;
-  border: 1px solid #000;
-  border-radius: 4px;
-  color: #000;
-  background: #fff;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-  border: 1px solid #000;
-}
-th, td {
-  padding: 10px;
-  border: 1px solid #000;
-  text-align: center;
-  color: #000;
-}
-th {
-  background: #EDC789;
-}
-button {
-  padding: 6px 14px;
-  border: 1px solid #000;
-  border-radius: 4px;
-  background: #EDC789;
-  color: #000;
-  cursor: pointer;
-  font-weight: 600;
-}
-button:hover:not(:disabled) {
-  opacity: 0.9;
-}
-button:disabled {
-  background: #ddd;
-  color: #666;
-  cursor: not-allowed;
-}
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  .panel, .ocard { background:#fff; border:1px solid #e5e0d5; border-radius:10px; padding:14px; }
+  .bar { display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:center; margin:12px 0; }
+  .bar input { width:auto; padding:8px; border:1px solid #ccc; border-radius:8px; }
+  #tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:10px; }
+  #tiles button { background:#fff; border:2px solid #e5e0d5; padding:10px; }
+  #tiles button.on { border-color:#14213D; background:#14213D; color:#fff; }
+  #tiles b { display:block; font-size:24px; }
+  #cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:12px; }
+  .ocard { text-align:left; font-size:14px; line-height:1.6; overflow-wrap:anywhere; }
+  .top { display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+  .badge { background:#F4A621; color:#14213D; border-radius:20px; padding:0 10px; font-weight:bold; }
+  .ocard hr { border:0; border-top:1px solid #e5e0d5; }
+  .cancel, .cancel:hover { background:#fff; color:#c0392b; border:1px solid #c0392b; }
 </style>
 </head>
-
 <body>
 
-<h2 style="display:flex;justify-content:space-between;align-items:center;">
-  🛠 Admin – Order Management
-  <button id="logoutBtn" style="display:none;">🔐 Log Out</button>
-</h2>
+<h1>🛠 Order Management</h1>
 
-<div id="loginBox" class="card">
-  <input type="password" id="adminPassword" placeholder="Admin Password">
-  <button onclick="login()">Login</button>
-</div>
+<div class="wrap">
+  <div id="loginBox" class="panel bar">
+    <input type="password" id="adminPassword" placeholder="Admin Password">
+    <button onclick="login()">Login</button>
+  </div>
 
-<div id="ordersSection" style="display:none;">
-
-  <!-- 📊 DASHBOARD SUMMARY -->
-<div class="card" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;">
-
-  <!-- LEFT SIDE -->
-  <div style="display:flex;align-items:center;gap:25px;">
-
-    <div>
-      <strong>Active Orders:</strong>
-      <span id="activeCount"
-        style="background:#EDC789;padding:4px 12px;border-radius:20px;margin-left:6px;">
-        0
-      </span>
+  <div id="ordersSection" style="display:none">
+    <div id="tiles"></div>
+    <div class="bar">
+      <input type="text" id="searchInput" placeholder="🔍 Order ID / Name / Phone / Email" oninput="renderOrders()">
+      <label>From <input type="date" id="dateFrom" onchange="renderOrders()"></label>
+      <label>To <input type="date" id="dateTo" onchange="renderOrders()"></label>
+      <button onclick="downloadCSV()">⬇ CSV</button>
+      <button onclick="logout()">🔐 Log Out</button>
     </div>
-
-    <div>
-      <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
-        <input type="checkbox" id="toggleArchived" onchange="renderOrders()">
-        Show Archived Orders
-      </label>
-    </div>
-
-    <!-- ✅ NEW -->
-    <div id="lastRefreshed"
-         style="font-size:12px;color:#555;">
-      Last refreshed at: —
-    </div>
+    <p id="lastRefreshed"></p>
+    <div id="cards"></div>
   </div>
-
-  <!-- RIGHT SIDE -->
-  <div>
-    <button onclick="downloadCSV()">⬇ Download CSV</button>
-  </div>
-
-</div>
-
-
-  <div class="card filter-bar">
-    <input
-      type="text"
-      id="searchInput"
-      placeholder="🔍 Search Order ID / Customer / Phone / Email"
-      oninput="renderOrders()"
-    >
-   
-    <select id="statusFilter" onchange="renderOrders()">
-      <option value="">All Status</option>
-      <option>Order Received</option>
-      <option>Payment Received</option>
-      <option>Items Picked & Packed</option>
-      <option>Delivering Order</option>
-      <option>Completed Order</option>
-      <option>Cancelled Order</option> <!-- ✅ Added -->
-    </select>
-    <input type="date" id="dateFrom" onchange="renderOrders()">
-    <input type="date" id="dateTo" onchange="renderOrders()">
-  </div>
-  
-  <div class="card" style="overflow-x:auto;">
-    <table>
-      <thead>
-        <tr>
-          <th>Order ID</th>
-          <th>Order Date</th>   <!-- ✅ Added -->
-          <th>Customer</th>
-          <th>Phone</th>
-          <th>Email</th>
-          <th>Total</th>
-          <th>Payment Reference</th>
-          <th>Status</th>
-          <th>Action</th>
-          <th>Cancel Order</th>
-        </tr>
-      </thead>
-      <tbody id="ordersTable"></tbody>
-    </table>
-  </div>
-
 </div>
 
 <script>
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyxZC6YO8XxroADY5MsO-2YBJFmPBN1jqg-tLLigRRcarVqktMTA6yjoCfCwmUB9U-xqw/exec";
-const IDLE_LIMIT = 10 * 60 * 1000; // auto logout after 10 minutes
+const IDLE_LIMIT = 10 * 60 * 1000;
 
-const STATUS_FLOW = {
+const NEXT = {
   "Order Received": ["Confirm Payment", "confirmPayment"],
   "Payment Received": ["Pick & Pack", "pickPack"],
   "Items Picked & Packed": ["Start Delivery", "deliverOrder"],
-  "Delivering Order": ["Complete Order", "completedOrder"],
-  "Completed Order": ["Completed", null],
-  "Cancelled Order": ["Cancelled", null]
+  "Delivering Order": ["Complete Order", "completedOrder"]
 };
+const TILES = [["Active","active"], ["New","Order Received"], ["Paid","Payment Received"],
+  ["Packed","Items Picked & Packed"], ["Delivering","Delivering Order"],
+  ["Completed","Completed Order"], ["Cancelled","Cancelled Order"], ["All","all"]];
 
 const $ = id => document.getElementById(id);
 const esc = v => String(v).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
+const inr = n => "₹" + Number(n || 0).toLocaleString("en-IN");
+const isClosed = s => s === "Completed Order" || s === "Cancelled Order";
+const day = d => new Date(d).toLocaleDateString("en-IN");
 
 let token = sessionStorage.getItem("adminToken");
-let orders = [];
-let refreshTimer = null;
-let idleTimer = null;
+let orders = [], view = "active", refreshTimer, idleTimer;
 
 async function post(body) {
   const res = await fetch(SCRIPT_URL, {
@@ -218,7 +97,6 @@ async function login() {
 function showOrders() {
   $("loginBox").style.display = "none";
   $("ordersSection").style.display = "block";
-  $("logoutBtn").style.display = "inline-block";
   loadOrders();
   clearInterval(refreshTimer);
   refreshTimer = setInterval(loadOrders, 30000);
@@ -231,10 +109,9 @@ function logout(message) {
   sessionStorage.removeItem("adminToken");
   clearInterval(refreshTimer);
   clearTimeout(idleTimer);
-  $("ordersTable").innerHTML = "";
-  $("loginBox").style.display = "block";
+  $("cards").innerHTML = $("tiles").innerHTML = "";
+  $("loginBox").style.display = "flex";
   $("ordersSection").style.display = "none";
-  $("logoutBtn").style.display = "none";
   if (message) alert(message);
 }
 
@@ -248,17 +125,13 @@ async function call(body) {
   if (!token) return null;
   try {
     const res = await post({ ...body, token });
-    if (!res.success) {
-      if (String(res.error).startsWith("Session expired")) logout(res.error);
-      else alert(res.error || "Action failed");
-      return null;
-    }
-    return res;
+    if (res.success) return res;
+    if (String(res.error).startsWith("Session expired")) logout(res.error);
+    else alert(res.error || "Action failed");
   } catch (err) {
-    console.error(err);
     alert("Unable to reach the server");
-    return null;
   }
+  return null;
 }
 
 async function loadOrders() {
@@ -266,42 +139,60 @@ async function loadOrders() {
   if (!res || !token) return;
   orders = res.data || [];
   renderOrders();
-  $("lastRefreshed").innerText = "Last refreshed at: " + new Date().toLocaleTimeString("en-IN");
+  $("lastRefreshed").textContent = "Last refreshed at: " + new Date().toLocaleTimeString("en-IN");
 }
 
-const isClosed = status => status === "Completed Order" || status === "Cancelled Order";
+const inView = (o, v) => v === "all" || (v === "active" ? !isClosed(o[15]) : o[15] === v);
 
 function filtered() {
-  const status = $("statusFilter").value;
-  const search = $("searchInput").value.toLowerCase();
-  const from = $("dateFrom").value;
-  const to = $("dateTo").value;
-
+  const q = $("searchInput").value.toLowerCase();
+  const from = $("dateFrom").value, to = $("dateTo").value;
   return orders.filter(o => {
     const date = new Date(o[1]);
-    if (status && o[15] !== status) return false;
-    if (!status && !$("toggleArchived").checked && isClosed(o[15])) return false;
-    if (search && ![o[0], o[2], o[3], o[4]].some(v => String(v).toLowerCase().includes(search))) return false;
+    if (!inView(o, view)) return false;
+    if (q && ![o[0], o[2], o[3], o[4]].some(v => String(v).toLowerCase().includes(q))) return false;
     if (from && date < new Date(from + "T00:00:00")) return false;
     if (to && date > new Date(to + "T23:59:59.999")) return false;
     return true;
-  });
+  }).sort((a, b) => new Date(b[1]) - new Date(a[1]));
+}
+
+function card(o) {
+  let items = [];
+  try { items = JSON.parse(o[10]); } catch (e) {}
+  const next = NEXT[o[15]];
+  const button = (label, action, cls) =>
+    `<button class="${cls}" data-id="${esc(o[0])}" data-action="${action}">${label}</button>`;
+  return `<div class="ocard">
+    <div class="top"><b>${esc(o[0])}</b><span class="badge">${esc(o[15])}</span></div>
+    <div>${day(o[1])}</div><hr>
+    <b>${esc(o[2])}</b><br>
+    📞 <a href="tel:${esc(o[3])}">${esc(o[3])}</a><br>✉ ${esc(o[4])}<br>
+    📍 ${esc([o[5], o[6], o[7]].filter(Boolean).join(", "))}<hr>
+    ${items.map(i => `<div>${esc(i.Name)} × ${esc(i.qty)}</div>`).join("")}<hr>
+    Delivery: ${inr(o[12])}<br><b>Total: ${inr(o[13])}</b><br>
+    UTR: ${esc(o[14] || "-")}${o[16] ? "<br>Invoice: " + esc(o[16]) : ""}
+    ${isClosed(o[15]) ? "" : `<div class="bar">
+      ${next ? button(next[0], next[1], "") : ""}
+      ${button("❌ Cancel", "cancelOrder", "cancel")}</div>`}
+  </div>`;
 }
 
 function renderOrders() {
-  $("activeCount").innerText = orders.filter(o => !isClosed(o[15])).length;
-
-  $("ordersTable").innerHTML = filtered().map(o => {
-    const [label, action] = STATUS_FLOW[o[15]] || ["—", null];
-    const date = new Date(o[1]).toLocaleDateString("en-IN");
-    const cells = [o[0], date, o[2], o[3], o[4], "₹" + o[13], o[14] || "-", o[15]];
-    return "<tr>" + cells.map(c => "<td>" + esc(c) + "</td>").join("") +
-      `<td><button data-id="${esc(o[0])}" data-action="${action || ""}" ${action ? "" : "disabled"}>${label}</button></td>
-       <td><button data-id="${esc(o[0])}" data-action="cancelOrder" ${isClosed(o[15]) ? "disabled" : ""}>❌ Cancel</button></td></tr>`;
-  }).join("");
+  $("tiles").innerHTML = TILES.map(([label, v]) =>
+    `<button data-view="${v}" class="${v === view ? "on" : ""}">
+      <b>${orders.filter(o => inView(o, v)).length}</b>${label}</button>`).join("");
+  $("cards").innerHTML = filtered().map(card).join("") || "<p>No orders found.</p>";
 }
 
-$("ordersTable").addEventListener("click", async e => {
+$("tiles").addEventListener("click", e => {
+  const tile = e.target.closest("button[data-view]");
+  if (!tile) return;
+  view = tile.dataset.view;
+  renderOrders();
+});
+
+$("cards").addEventListener("click", async e => {
   const button = e.target.closest("button[data-action]");
   if (!button || button.disabled) return;
   const { id, action } = button.dataset;
@@ -321,8 +212,7 @@ function downloadCSV() {
     return '"' + s.replace(/"/g, '""') + '"';
   };
   const rows = [["Order ID", "Order Date", "Customer", "Phone", "Email", "Total", "Payment Reference", "Status"]]
-    .concat(filtered().map(o => [o[0], new Date(o[1]).toLocaleDateString("en-IN"),
-      o[2], o[3], o[4], o[13], o[14], o[15]]));
+    .concat(filtered().map(o => [o[0], day(o[1]), o[2], o[3], o[4], o[13], o[14], o[15]]));
   const blob = new Blob([rows.map(r => r.map(cell).join(",")).join("\n")], { type: "text/csv" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
@@ -331,14 +221,10 @@ function downloadCSV() {
   URL.revokeObjectURL(a.href);
 }
 
-$("logoutBtn").addEventListener("click", () => logout());
 $("adminPassword").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
 ["click", "keydown", "mousemove", "scroll", "touchstart"].forEach(ev => document.addEventListener(ev, resetIdle));
-
 if (token) showOrders();
 </script>
-
 <script src="layout.js"></script>
-  
 </body>
 </html>
