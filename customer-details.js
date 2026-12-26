@@ -264,3 +264,31 @@ function goCheckout() {
   });
 
 })();
+
+// Show why the Proceed button is disabled
+(function () {
+  const btn = document.getElementById("proceed-btn");
+  const msg = document.createElement("p");
+  msg.style.color = "#c0392b";
+  document.getElementById("action-buttons").before(msg);
+
+  function showHint() {
+    const val = id => document.getElementById(id).value.trim();
+    const phone = val("cust-phone"), email = val("cust-email");
+    let text = "";
+    if (phone && !/^[6-9]\d{9}$/.test(phone)) {
+      text = "Enter a 10-digit mobile number starting with 6, 7, 8 or 9.";
+    } else if (email && !/^\S+@\S+\.\S+$/.test(email)) {
+      text = "Enter a valid email address.";
+    } else if (btn.disabled) {
+      text = "Please fill all fields marked *.";
+    }
+    msg.textContent = text;
+  }
+
+  ["cust-name", "cust-phone", "cust-email", "addr1", "addr2", "area"].forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener("input", showHint);
+    el.addEventListener("change", showHint);
+  });
+})();
