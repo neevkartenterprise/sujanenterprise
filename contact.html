@@ -17,7 +17,9 @@
     </select>
     <input name="name" placeholder="Full Name *" maxlength="80" required>
     <input name="email" type="email" placeholder="Email Address *" maxlength="120" required>
-    <input name="phone" type="tel" placeholder="Phone Number (optional)" maxlength="15">
+      <input name="phone" type="tel" inputmode="numeric" placeholder="Phone Number (10 digits) *"
+      pattern="[0-9]{10}" maxlength="10" title="Enter a 10-digit phone number" required
+      oninput="this.value = this.value.replace(/\D/g, '')">
     <textarea name="message" rows="6" placeholder="Your message (add Order ID if any) *" maxlength="1500" required></textarea>
     <input name="website" tabindex="-1" autocomplete="off" style="display:none">
     <button type="submit">Send Message</button>
