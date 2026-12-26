@@ -519,3 +519,8 @@ button:hover, .cart-link:hover { background: #dc9212; }
 .policy { max-width: 600px; margin: 0 auto; text-align: left; line-height: 1.6; }
 .site-footer { background: #14213D; color: #fff; padding: 20px; margin-top: 40px; border-radius: 12px; font-size: 14px; }
 .site-footer a { color: #F4A621; }
+
+.contact input, .contact select, .contact textarea {
+  display: block; width: 100%; margin-bottom: 12px; padding: 10px;
+  font: inherit; border: 1px solid #ccc; border-radius: 8px;
+}
