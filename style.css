@@ -524,3 +524,7 @@ button:hover, .cart-link:hover { background: #dc9212; }
   display: block; width: 100%; margin-bottom: 12px; padding: 10px;
   font: inherit; border: 1px solid #ccc; border-radius: 8px;
 }
+
+button:disabled, button:disabled:hover {
+  background: #ccc; color: #666; cursor: not-allowed;
+}
