@@ -175,6 +175,8 @@ function card(o) {
     ${isClosed(o[15]) ? "" : `<div class="bar">
       ${next ? button(next[0], next[1], "") : ""}
       ${button("❌ Cancel", "cancelOrder", "cancel")}</div>`}
+      ${o[15] === "Completed Order" && o[16]
+      ? `<div class="bar">${button("🖨 Invoice", "getInvoice", "")}</div>` : ""}
   </div>`;
 }
 
@@ -196,6 +198,19 @@ $("cards").addEventListener("click", async e => {
   const button = e.target.closest("button[data-action]");
   if (!button || button.disabled) return;
   const { id, action } = button.dataset;
+    if (action === "getInvoice") {
+    button.disabled = true;
+    const res = await call({ action, orderId: id });
+    button.disabled = false;
+    if (!res) return;
+    const bytes = Uint8Array.from(atob(res.pdf), c => c.charCodeAt(0));
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+    a.download = res.name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    return;
+  }
   const question = action === "cancelOrder" ? "Cancel this order?"
     : action === "confirmPayment" ? "Have you checked that the money reached your account?"
     : "Proceed with this action?";
