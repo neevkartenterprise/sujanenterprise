@@ -39,27 +39,29 @@ function syncCart() {
 const rupees = n => "₹" + Number(n).toLocaleString("en-IN");
 
 function displayProducts(items) {
+  const rupees = n => "₹" + Number(n).toLocaleString("en-IN");
   const list = document.getElementById("product-list");
   list.innerHTML = "";
 
   items.forEach(p => {
     const price = Number(p.Price);
     const mrp = Number(p.MRP) || 0;
-    const off = mrp > price ? Math.floor((mrp - price) * 100 / mrp) : 0;
+    const save = mrp > price ? mrp - price : 0;
+    const off = save ? Math.floor(save * 100 / mrp) : 0;
 
     list.innerHTML += `
       <div class="product">
-        <div class="pimg">
-          ${off >= 1 ? `<span class="off-badge">${off}% OFF</span>` : ""}
-          <img
-            src="https://drive.google.com/thumbnail?id=${esc(p.Image_ID)}&sz=w500"
-            alt="${esc(p.Name)}"
-            onerror="this.onerror=null;this.src=NO_IMAGE"
-          >
-        </div>
+        <img
+          src="https://drive.google.com/thumbnail?id=${esc(p.Image_ID)}&sz=w500"
+          alt="${esc(p.Name)}"
+          onerror="this.onerror=null;this.src=NO_IMAGE"
+        >
         <h3>${esc(p.Name)}</h3>
-        ${mrp > price ? `<div class="mrp">MRP <s>${rupees(mrp)}</s></div>` : ""}
-        <div class="price">${rupees(price)}</div>
+        <div class="price-row">
+          ${save ? `<span class="mrp">MRP <s>${rupees(mrp)}</s></span>` : ""}
+          <span class="price">${rupees(price)}</span>
+        </div>
+        ${save ? `<div class="save-strip">Save ${rupees(save)}${off >= 1 ? ` · ${off}% off` : ""}</div>` : ""}
         ${Number(p.Stock) > 0 ? getCartButton(p.ID) : "<button disabled>Out of stock</button>"}
       </div>
     `;
