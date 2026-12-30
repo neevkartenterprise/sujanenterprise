@@ -36,20 +36,30 @@ function syncCart() {
   updateCartCount();
 }
 
+const rupees = n => "₹" + Number(n).toLocaleString("en-IN");
+
 function displayProducts(items) {
   const list = document.getElementById("product-list");
   list.innerHTML = "";
 
   items.forEach(p => {
+    const price = Number(p.Price);
+    const mrp = Number(p.MRP) || 0;
+    const off = mrp > price ? Math.floor((mrp - price) * 100 / mrp) : 0;
+
     list.innerHTML += `
       <div class="product">
-        <img
-          src="https://drive.google.com/thumbnail?id=${esc(p.Image_ID)}&sz=w500"
-          alt="${esc(p.Name)}"
-          onerror="this.onerror=null;this.src=NO_IMAGE"
-        >
+        <div class="pimg">
+          ${off >= 1 ? `<span class="off-badge">${off}% OFF</span>` : ""}
+          <img
+            src="https://drive.google.com/thumbnail?id=${esc(p.Image_ID)}&sz=w500"
+            alt="${esc(p.Name)}"
+            onerror="this.onerror=null;this.src=NO_IMAGE"
+          >
+        </div>
         <h3>${esc(p.Name)}</h3>
-        <p>₹${Number(p.Price)}</p>
+        ${mrp > price ? `<div class="mrp">MRP <s>${rupees(mrp)}</s></div>` : ""}
+        <div class="price">${rupees(price)}</div>
         ${Number(p.Stock) > 0 ? getCartButton(p.ID) : "<button disabled>Out of stock</button>"}
       </div>
     `;
