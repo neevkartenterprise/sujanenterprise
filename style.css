@@ -528,3 +528,11 @@ button:hover, .cart-link:hover { background: #dc9212; }
 button:disabled, button:disabled:hover {
   background: #ccc; color: #666; cursor: not-allowed;
 }
+
+.pimg { position: relative; }
+.off-badge {
+  position: absolute; top: 8px; left: 8px; background: #1B6B35; color: #fff;
+  font-size: 13px; font-weight: bold; padding: 4px 10px; border-radius: 6px;
+}
+.mrp { color: #555; font-size: 15px; }
+.price { color: #14213D; font-size: 26px; font-weight: bold; margin: 4px 0 12px; }
