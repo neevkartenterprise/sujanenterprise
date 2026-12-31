@@ -57,7 +57,8 @@ function displayCart() {
         <!-- Quantity Controls -->
         <div class="qty-controls">
           <button onclick="decreaseQty(${index})">−</button>
-          <span>${qty}</span>
+            <input class="qty-input" type="number" inputmode="numeric" min="0"
+            value="${qty}" aria-label="Quantity" onchange="setQty(${index}, this.value)">
           <button onclick="increaseQty(${index})">+</button>
         </div>
 
@@ -75,7 +76,19 @@ function displayCart() {
 
 // Increase Quantity
 function increaseQty(index) {
-  cart[index].qty += 1;
+  setQty(index, cart[index].qty + 1);
+}
+
+// Set Quantity (limited to stock; 0 removes the item)
+function setQty(index, value) {
+  let qty = value === "" ? cart[index].qty : Math.max(0, Math.floor(Number(value)));
+  const stock = Number(cart[index].Stock);
+  if (qty > stock) {
+    alert("Only " + stock + " available.");
+    qty = stock;
+  }
+  if (qty) cart[index].qty = qty;
+  else cart.splice(index, 1);
   saveCart();
 }
 
