@@ -536,3 +536,8 @@ button:disabled, button:disabled:hover {
   background: #E3F2E7; color: #1B6B35; font-weight: bold; font-size: 15px;
   padding: 7px; border-radius: 8px; margin: 8px 0 12px;
 }
+
+.qty-input {
+  width: 72px; padding: 6px; text-align: center; font-size: 16px;
+  font-weight: bold; border: 1px solid #ccc; border-radius: 8px;
+}
