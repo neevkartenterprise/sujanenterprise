@@ -117,10 +117,29 @@ function getCartButton(id) {
   return `
     <div class="product-qty">
       <button onclick="decreaseFromCart('${id}')">−</button>
-      <span>${item.qty}</span>
+        <input class="qty-input" type="number" inputmode="numeric" min="0"
+        value="${item.qty}" aria-label="Quantity" onchange="setQty('${id}', this)">
       <button onclick="addToCart('${id}')">+</button>
     </div>
   `;
+}
+
+// Quantity typed by the customer
+function setQty(id, input) {
+  const item = cart.find(p => p.ID === id);
+  if (!item) return;
+  const stock = Number(products.find(p => p.ID === id).Stock);
+  let qty = input.value === "" ? item.qty : Math.max(0, Math.floor(Number(input.value)));
+  if (qty > stock) {
+    alert("Only " + stock + " available.");
+    qty = stock;
+  }
+  item.qty = qty;
+  if (!qty) cart = cart.filter(p => p.ID !== id);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  updateCartCount();
+  if (qty) input.value = qty;
+  else showResults();
 }
 
 // Add to Cart
