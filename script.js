@@ -17,7 +17,7 @@ async function loadProducts() {
     if (!Array.isArray(data)) throw new Error("Invalid product list");
     products = data;
     syncCart();
-    displayProducts(products);
+    showResults();
   } catch (err) {
     console.error(err);
     list.innerHTML = "<p>Unable to load products. Please refresh.</p>";
@@ -83,7 +83,7 @@ function decreaseFromCart(id) {
   localStorage.setItem("cart", JSON.stringify(cart));
 
   updateCartCount();
-  displayProducts(products);
+  showResults();
 }
 
 //If cart is emplty
@@ -146,7 +146,7 @@ function addToCart(id) {
   updateCartCount();
 
   // ✅ Refresh Product UI
-  displayProducts(products);
+  showResults();
 }
 
 // Update Cart Count
@@ -157,14 +157,21 @@ function updateCartCount() {
   toggleCartAccess(); // ✅ important. Do not allow access if cart is empty.
 }
 
-// Search Feature
-document.getElementById("search").addEventListener("input", e => {
-  const keyword = e.target.value.toLowerCase();
-  const filtered = products.filter(p =>
-    String(p.Name).toLowerCase().includes(keyword)
-  );
+// Search Feature: every typed word must be in the product name
+function showResults() {
+  const words = document.getElementById("search").value
+    .toLowerCase().split(/\s+/).filter(Boolean);
+  const filtered = products.filter(p => {
+    const name = String(p.Name).toLowerCase();
+    return words.every(word => name.includes(word));
+  });
   displayProducts(filtered);
-});
+  if (!filtered.length) {
+    document.getElementById("product-list").innerHTML = "<p>No matching products found.</p>";
+  }
+}
+
+document.getElementById("search").addEventListener("input", showResults);
 
 // Initial Load
 loadProducts();
