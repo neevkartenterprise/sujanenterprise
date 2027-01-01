@@ -17,7 +17,7 @@ async function loadProducts() {
     if (!Array.isArray(data)) throw new Error("Invalid product list");
     products = data;
     syncCart();
-    displayProducts(products);
+    showResults();
   } catch (err) {
     console.error(err);
     list.innerHTML = "<p>Unable to load products. Please refresh.</p>";
@@ -40,7 +40,8 @@ const rupees = n => "₹" + Number(n).toLocaleString("en-IN");
 
 function displayProducts(items) {
   const list = document.getElementById("product-list");
-  // Build all cards first, then add them to the page once
+
+  // Build all cards first, then put them on the page once
   list.innerHTML = items.map(p => {
     const price = Number(p.Price);
     const mrp = Number(p.MRP) || 0;
@@ -50,9 +51,9 @@ function displayProducts(items) {
     return `
       <div class="product">
         <img
-          src="https://drive.google.com/thumbnail?id=${esc(p.Image_ID)}&sz=w300"
           loading="lazy"
           decoding="async"
+          src="https://drive.google.com/thumbnail?id=${esc(p.Image_ID)}&sz=w300"
           alt="${esc(p.Name)}"
           onerror="this.onerror=null;this.src=NO_IMAGE"
         >
@@ -83,7 +84,7 @@ function decreaseFromCart(id) {
   localStorage.setItem("cart", JSON.stringify(cart));
 
   updateCartCount();
-  displayProducts(products);
+  showResults();
 }
 
 //If cart is emplty
@@ -117,10 +118,29 @@ function getCartButton(id) {
   return `
     <div class="product-qty">
       <button onclick="decreaseFromCart('${id}')">−</button>
-      <span>${item.qty}</span>
+        <input class="qty-input" type="number" inputmode="numeric" min="0"
+        value="${item.qty}" aria-label="Quantity" onchange="setQty('${id}', this)">
       <button onclick="addToCart('${id}')">+</button>
     </div>
   `;
+}
+
+// Quantity typed by the customer
+function setQty(id, input) {
+  const item = cart.find(p => p.ID === id);
+  if (!item) return;
+  const stock = Number(products.find(p => p.ID === id).Stock);
+  let qty = input.value === "" ? item.qty : Math.max(0, Math.floor(Number(input.value)));
+  if (qty > stock) {
+    alert("Only " + stock + " available.");
+    qty = stock;
+  }
+  item.qty = qty;
+  if (!qty) cart = cart.filter(p => p.ID !== id);
+  localStorage.setItem("cart", JSON.stringify(cart));
+  updateCartCount();
+  if (qty) input.value = qty;
+  else showResults();
 }
 
 // Add to Cart
@@ -146,7 +166,7 @@ function addToCart(id) {
   updateCartCount();
 
   // ✅ Refresh Product UI
-  displayProducts(products);
+  showResults();
 }
 
 // Update Cart Count
@@ -157,14 +177,21 @@ function updateCartCount() {
   toggleCartAccess(); // ✅ important. Do not allow access if cart is empty.
 }
 
-// Search Feature
-document.getElementById("search").addEventListener("input", e => {
-  const keyword = e.target.value.toLowerCase();
-  const filtered = products.filter(p =>
-    String(p.Name).toLowerCase().includes(keyword)
-  );
+// Search Feature: every typed word must be in the product name
+function showResults() {
+  const words = document.getElementById("search").value
+    .toLowerCase().split(/\s+/).filter(Boolean);
+  const filtered = products.filter(p => {
+    const name = String(p.Name).toLowerCase();
+    return words.every(word => name.includes(word));
+  });
   displayProducts(filtered);
-});
+  if (!filtered.length) {
+    document.getElementById("product-list").innerHTML = "<p>No matching products found.</p>";
+  }
+}
+
+document.getElementById("search").addEventListener("input", showResults);
 
 // Initial Load
 loadProducts();
